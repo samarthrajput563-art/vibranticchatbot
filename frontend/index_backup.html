@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0">
+
+<title>Vibrantic AI</title>
+
+<link
+    rel="stylesheet"
+    href="css/main.css">
+
+
+</head>
+
+<body>
+
+<div class="app-container">
+
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+    <div class="logo-section">
+
+        <h2>Vibrantic AI</h2>
+
+        <p>
+            Think. Create. Elevate.
+        </p>
+
+    </div>
+
+    <nav class="sidebar-nav">
+
+        <h4>Workspace</h4>
+
+        <a href="#">Dashboard</a>
+
+        <a href="#">Chat</a>
+
+        <a href="#">Agents</a>
+
+        <a href="#">Tools</a>
+
+        <a href="#">Memory</a>
+
+        <a href="#">Analytics</a>
+
+        <a href="#">Settings</a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+
+        <p>
+            © 2026 Vibrantic AI
+        </p>
+
+    </div>
+
+</aside>
+
+<!-- MAIN CONTENT -->
+
+<main class="main-content">
+
+    <!-- HERO -->
+
+    <section class="hero-section">
+
+        <h1>
+            Good Evening
+        </h1>
+
+        <p>
+            How can Vibrantic AI help you today?
+        </p>
+
+    </section>
+
+    <!-- QUICK CARDS -->
+
+    <section class="quick-actions">
+
+        <div class="action-card" id="createAgentBtn">
+            Create Agent
+        </div>
+
+        <div class="action-card" id="analyzeWebsiteBtn">
+            Analyze Website
+        </div>
+
+        <div class="action-card" id="researchBtn">
+            Research Topic
+        </div>
+
+        <div class="action-card" id="contentBtn">
+            Generate Content
+        </div>
+
+    </section>
+
+    <!-- CHAT AREA -->
+
+    <section
+        id="chatContainer"
+        class="chat-container">
+
+    </section>
+
+    <!-- INPUT BAR -->
+
+    <section class="input-section">
+
+        <textarea
+            id="userInput"
+            placeholder="Message Vibrantic AI...">
+        </textarea>
+
+        <button
+            id="sendButton">
+
+            Send
+
+        </button>
+
+    </section>
+
+</main>
+
+<!-- RIGHT INSIGHTS PANEL -->
+
+<aside class="insights-panel">
+
+    <h3>
+        AI Insights
+    </h3>
+
+    <div class="widget">
+
+        Weather Widget
+
+    </div>
+
+    <div class="widget">
+
+        Productivity Score
+
+    </div>
+
+    <div class="widget">
+
+        Active Agents
+
+    </div>
+
+    <div class="widget">
+
+        Recommendations
+
+    </div>
+
+</aside>
+
+
+</div>
+
+
+
+
+<!-- AGENT CREATION MODAL -->
+
+<div id="agentModal" class="modal hidden">
+
+    <div class="modal-content">
+
+        <h2>Create Agent</h2>
+
+        <input
+            id="agentName"
+            type="text"
+            placeholder="Agent Name">
+
+        <select id="agentType">
+
+            <option>Research Agent</option>
+
+            <option>Coding Agent</option>
+
+            <option>Content Agent</option>
+
+            <option>Custom Agent</option>
+
+        </select>
+
+        <textarea
+            id="agentDescription"
+            placeholder="Agent Description">
+        </textarea>
+
+        <div class="modal-buttons">
+
+            <button id="saveAgentBtn">
+
+                Create Agent
+
+            </button>
+
+            <button id="closeModalBtn">
+
+                Cancel
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="js/main.js"></script>
+
+</body>
+
+</html>

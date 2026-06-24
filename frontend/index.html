@@ -1,0 +1,2494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus AI OS — Intelligent Operating System</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --void:#04060A;--s1:#070C18;--s2:#0D1425;
+  --glass:rgba(7,12,28,0.75);--glass2:rgba(14,22,45,0.6);
+  --gb:rgba(255,255,255,0.065);--gbh:rgba(255,255,255,0.11);
+  --blue:#0EA5E9;--b2:#38BDF8;--b3:#7DD3FC;
+  --bd:rgba(14,165,233,0.12);--bg2:rgba(14,165,233,0.22);--bglow:rgba(14,165,233,0.35);
+  --violet:#8B5CF6;--vd:rgba(139,92,246,0.13);
+  --teal:#14B8A6;--td:rgba(20,184,166,0.13);
+  --green:#10B981;--gd:rgba(16,185,129,0.13);
+  --amber:#F59E0B;--ad:rgba(245,158,11,0.13);
+  --red:#EF4444;--pink:#EC4899;
+  --text:#E2E8F0;--sec:#94A3B8;--muted:#475569;
+  --r:10px;--rl:14px;--rx:20px;
+  --sbw:205px;--rpw:295px;
+}
+html,body{height:100%;overflow:hidden;cursor:none;}
+body{font-family:'Inter',sans-serif;background:var(--void);color:var(--text);}
+
+/* ── CURSOR ── */
+#cd{position:fixed;width:8px;height:8px;background:var(--b2);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s,background .2s;}
+#cr{position:fixed;width:34px;height:34px;border:1.5px solid rgba(56,189,248,.45);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);}
+body.cursor-hover #cd{width:12px;height:12px;background:var(--blue);}
+body.cursor-hover #cr{width:46px;height:46px;border-color:rgba(14,165,233,.7);}
+
+/* ── BG ── */
+#nexus-bg{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+}
+
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+
+    background:
+        linear-gradient(
+            rgba(0,0,0,.35),
+            rgba(0,0,0,.55)
+        ),
+        url('/assets/Moon_Forest.png');
+
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+
+    z-index:-1;
+}
+
+/* ── APP ── */
+.app{position:relative;z-index:2;display:flex;height:100vh;overflow:hidden;}
+
+/* ════════════════════════════
+   SIDEBAR
+════════════════════════════ */
+.sidebar{
+  width:var(--sbw);flex-shrink:0;
+  background:rgba(5,9,20,0.88);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-right:1px solid var(--gb);
+  display:flex;flex-direction:column;padding:16px 10px;
+  z-index:20;transition:width .3s cubic-bezier(.4,0,.2,1);
+  overflow:hidden;
+}
+.sb-logo{
+  display:flex;align-items:center;gap:10px;padding:6px 8px;margin-bottom:20px;
+}
+.sb-logo-mark{
+    position:relative;
+    width:72px;
+    height:72px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    overflow:hidden;
+
+    border-radius:16px;
+
+    background:transparent;
+
+    flex-shrink:0;
+}
+.sb-logo-mark img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+
+    filter:
+        drop-shadow(0 0 8px rgba(14,165,233,.45))
+        drop-shadow(0 0 20px rgba(14,165,233,.25));
+}
+.sb-logo-mark::after{content:'';position:absolute;inset:-2px;border-radius:12px;border:1px solid rgba(14,165,233,.3);animation:logoGlow 2.5s ease-in-out infinite;}
+@keyframes logoGlow{0%,100%{opacity:.6;transform:scale(1);}50%{opacity:0;transform:scale(1.1);}}
+.sb-logo-text{
+    font-family:'Space Grotesk';
+    font-size:18px;
+    font-weight:700;
+    letter-spacing:.06em;
+    line-height:1;
+    color:#fff;
+}
+.sb-logo-sub{
+    font-size:11px;
+    color:#58d7ff;
+    font-weight:500;
+    margin-top:4px;
+    letter-spacing:.05em;
+}
+.sb-search{
+  background:var(--gb);border:1px solid rgba(255,255,255,.05);border-radius:9px;
+  padding:8px 11px;display:flex;align-items:center;gap:8px;margin-bottom:16px;cursor:none;
+  transition:border-color .15s;
+}
+.sb-search:hover{border-color:rgba(14,165,233,.25);}
+.sb-search svg{width:13px;height:13px;color:var(--muted);flex-shrink:0;}
+.sb-search span{font-size:12px;color:var(--muted);flex:1;}
+.sb-search kbd{font-size:9px;color:var(--muted);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-family:'JetBrains Mono';}
+
+.nav-grp{margin-bottom:6px;}
+.nav-grp-label{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:4px 10px;margin-bottom:2px;}
+.nav-item{
+  display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;
+  font-size:12.5px;color:var(--sec);cursor:none;transition:all .14s;position:relative;
+  white-space:nowrap;
+}
+.nav-item:hover{background:var(--gb);color:var(--text);}
+.nav-item.active{background:var(--bd);color:var(--b2);}
+.nav-item.active::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:2px;background:var(--blue);border-radius:0 2px 2px 0;}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;opacity:.65;}
+.nav-item.active svg,.nav-item:hover svg{opacity:1;}
+.nav-item .nbadge{margin-left:auto;font-size:9px;font-weight:700;background:var(--blue);color:#fff;padding:1px 6px;border-radius:20px;min-width:18px;text-align:center;}
+.nav-item .nbadge.red{background:var(--red);}
+.nav-item .nbadge.green{background:var(--green);}
+.nav-divider{height:1px;background:var(--gb);margin:8px 4px;}
+
+/* Agent chips in sidebar */
+.agent-strip{padding:6px 4px;}
+.agent-chip{
+  display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;
+  background:var(--s1);border:1px solid var(--gb);margin-bottom:5px;cursor:none;
+  transition:all .15s;
+}
+.agent-chip:hover{border-color:var(--bgh, rgba(14,165,233,.2));background:var(--glass2);}
+.ac-pulse{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.ac-pulse.active{background:var(--green);box-shadow:0 0 6px var(--green);animation:chipPulse 1.8s infinite;}
+.ac-pulse.idle{background:var(--muted);}
+.ac-pulse.alert{background:var(--amber);animation:chipPulse 1s infinite;}
+@keyframes chipPulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.ac-info{flex:1;min-width:0;}
+.ac-name{font-size:11px;font-weight:500;color:var(--text);}
+.ac-stat{font-size:10px;color:var(--muted);}
+
+.sb-bottom{margin-top:auto;padding-top:10px;border-top:1px solid var(--gb);}
+.sb-user{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;cursor:none;transition:background .14s;}
+.sb-user:hover{background:var(--gb);}
+.sb-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#0EA5E9,#14B8A6);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;box-shadow:0 0 10px rgba(14,165,233,.3);}
+.sb-uname{font-size:12px;font-weight:500;color:var(--text);}
+.sb-uplan{font-size:10px;color:var(--blue);}
+.sb-user-right{margin-left:auto;display:flex;align-items:center;gap:4px;}
+.sb-icon-btn{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:background .14s;cursor:none;}
+.sb-icon-btn:hover{background:var(--gb);}
+.sb-icon-btn svg{width:12px;height:12px;color:var(--muted);}
+
+/* ════════════════════════════
+   CENTER
+════════════════════════════ */
+.center{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;}
+
+.center-top{
+  background:rgba(5,9,20,0.7);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--gb);padding:14px 22px;
+  display:flex;align-items:center;gap:14px;flex-shrink:0;
+}
+.ct-greeting{flex:1;}
+.ct-hello{font-family:'Space Grotesk';font-size:18px;font-weight:600;letter-spacing:-.02em;}
+.ct-hello span{background:linear-gradient(90deg,var(--b2),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.ct-sub{font-size:11.5px;color:var(--sec);margin-top:2px;}
+.ct-widgets{display:flex;align-items:center;gap:8px;}
+.ct-widget{
+  background:var(--gb);border:1px solid rgba(255,255,255,.06);
+  border-radius:9px;padding:6px 11px;display:flex;align-items:center;gap:6px;
+  font-size:11px;color:var(--sec);cursor:none;transition:all .15s;white-space:nowrap;
+}
+.ct-widget:hover{border-color:rgba(14,165,233,.25);color:var(--text);}
+.ct-widget-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.ct-widget-val{font-weight:600;color:var(--text);}
+.ct-widget svg{width:12px;height:12px;flex-shrink:0;}
+.model-sel{
+  background:var(--bd);border:1px solid rgba(14,165,233,.25);
+  border-radius:20px;padding:5px 12px;
+  display:flex;align-items:center;gap:6px;font-size:11px;color:var(--b2);font-weight:500;cursor:none;
+}
+.model-sel svg{width:12px;height:12px;}
+
+/* Ticker */
+.ticker-bar{
+  background:rgba(4,6,10,.6);border-bottom:1px solid var(--gb);
+  padding:5px 22px;display:flex;align-items:center;gap:10px;flex-shrink:0;overflow:hidden;
+}
+.ticker-icon{color:var(--amber);flex-shrink:0;}
+.ticker-icon svg{width:12px;height:12px;}
+.ticker-scroll-wrap{flex:1;overflow:hidden;}
+.ticker-inner{display:flex;gap:18px;animation:tScroll 35s linear infinite;white-space:nowrap;}
+@keyframes tScroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.ti{display:flex;align-items:center;gap:5px;font-size:10.5px;}
+.ti-l{color:var(--muted);font-weight:600;}
+.ti-v{color:var(--text);font-weight:600;}
+.ti-c{font-size:10px;}.ti-c.up{color:var(--green);}.ti-c.dn{color:var(--red);}
+.ti-sep{width:1px;height:12px;background:var(--gb);flex-shrink:0;}
+
+/* Chat area */
+.chat-area{flex:1;overflow-y:auto;padding:20px 22px;display:flex;flex-direction:column;gap:14px;}
+.chat-area::-webkit-scrollbar{width:4px;}
+.chat-area::-webkit-scrollbar-thumb{background:var(--gb);border-radius:4px;}
+
+.msg{display:flex;gap:11px;max-width:760px;animation:msgIn .35s ease;}
+.msg.ai{}
+.msg.user{align-self:flex-end;flex-direction:row-reverse;}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.msg-av{width:30px;height:30px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;}
+.msg-av.ai{background:linear-gradient(135deg,#0EA5E9,#8B5CF6);}
+.msg-av.user{background:linear-gradient(135deg,#14B8A6,#0EA5E9);}
+.msg-content{}
+.msg-meta{display:flex;align-items:center;gap:7px;margin-bottom:5px;}
+.msg-name{font-size:11px;font-weight:600;color:var(--text);}
+.msg-time{font-size:10px;color:var(--muted);}
+.msg-body{
+  background:var(--glass2);border:1px solid var(--gb);border-radius:12px;
+  padding:11px 14px;font-size:13px;line-height:1.65;color:var(--sec);
+}
+.msg.user .msg-body{background:var(--bd);border-color:rgba(14,165,233,.2);color:var(--b3);}
+.msg-body strong{color:var(--text);}
+.msg-body code{font-family:'JetBrains Mono';font-size:11px;background:rgba(255,255,255,.07);padding:1px 5px;border-radius:4px;color:var(--teal);}
+.msg-chips{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;}
+.msg-chip{font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:20px;background:var(--gb);color:var(--sec);border:1px solid rgba(255,255,255,.06);}
+.msg-chip.blue{background:var(--bd);color:var(--b2);border-color:rgba(14,165,233,.2);}
+.msg-chip.violet{background:var(--vd);color:var(--violet);border-color:rgba(139,92,246,.2);}
+.msg-chip.teal{background:var(--td);color:var(--teal);border-color:rgba(20,184,166,.2);}
+
+.typing-row{display:flex;align-items:center;gap:11px;padding:4px 0;}
+.typing-dots{display:flex;gap:4px;}
+.typing-dots span{width:5px;height:5px;border-radius:50%;background:var(--blue);animation:td .9s infinite;}
+.typing-dots span:nth-child(2){animation-delay:.15s;}
+.typing-dots span:nth-child(3){animation-delay:.3s;}
+@keyframes td{0%,80%,100%{transform:scale(.6);opacity:.4;}40%{transform:scale(1);opacity:1;}}
+.typing-text{font-size:11px;color:var(--muted);}
+
+/* Prompt cards */
+.prompt-deck{padding:0 22px 10px;flex-shrink:0;}
+.pd-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.pd-label::after{content:'';flex:1;height:1px;background:var(--gb);}
+.pd-grid{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;}
+.pd-grid::-webkit-scrollbar{height:0;}
+.pd-card{
+  flex-shrink:0;background:var(--glass2);border:1px solid var(--gbh);
+  border-radius:var(--rl);padding:12px 14px;min-width:155px;cursor:none;
+  transition:all .2s;position:relative;overflow:hidden;
+}
+.pd-card:hover{border-color:rgba(14,165,233,.3);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.35);}
+.pd-card::before{content:'';position:absolute;top:-30px;right:-30px;width:60px;height:60px;background:radial-gradient(circle,var(--glow,rgba(14,165,233,.1)),transparent 70%);border-radius:50%;}
+.pd-icon{font-size:20px;margin-bottom:8px;}
+.pd-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px;}
+.pd-desc{font-size:10.5px;color:var(--muted);line-height:1.5;}
+.pd-tag{display:inline-block;margin-top:7px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:20px;}
+.pd-tag.b{background:var(--bd);color:var(--b2);}
+.pd-tag.v{background:var(--vd);color:var(--violet);}
+.pd-tag.t{background:var(--td);color:var(--teal);}
+.pd-tag.g{background:var(--gd);color:var(--green);}
+.pd-tag.a{background:var(--ad);color:var(--amber);}
+
+/* Smart prompt bar */
+.prompt-bar{
+  padding:10px 22px 14px;flex-shrink:0;
+  background:rgba(5,9,20,.8);backdrop-filter:blur(20px);
+  border-top:1px solid var(--gb);
+}
+.pb-box{
+  background:rgba(14,22,45,.8);border:1px solid var(--gbh);
+  border-radius:var(--rx);padding:11px 14px;
+  display:flex;align-items:flex-end;gap:10px;
+  transition:border-color .2s,box-shadow .2s;position:relative;
+}
+.pb-box:focus-within{border-color:rgba(14,165,233,.45);box-shadow:0 0 0 3px rgba(14,165,233,.07);}
+.pb-add{
+  width:32px;height:32px;border-radius:9px;background:var(--blue);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:none;
+  transition:transform .2s,box-shadow .2s;
+}
+.pb-add:hover{transform:rotate(45deg);box-shadow:0 0 14px var(--bglow);}
+.pb-add svg{width:14px;height:14px;color:#fff;}
+.pb-textarea{
+  flex:1;background:none;border:none;outline:none;
+  font-size:13px;color:var(--text);font-family:'Inter';resize:none;
+  line-height:1.5;max-height:100px;min-height:20px;overflow-y:auto;
+}
+.pb-textarea::placeholder{color:var(--muted);}
+.pb-actions{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.pb-btn{
+  width:30px;height:30px;border-radius:8px;background:var(--gb);
+  border:1px solid rgba(255,255,255,.06);display:flex;align-items:center;
+  justify-content:center;cursor:none;transition:all .15s;
+}
+.pb-btn:hover{background:var(--bd);border-color:rgba(14,165,233,.3);}
+.pb-btn svg{width:13px;height:13px;color:var(--sec);}
+.pb-send{background:linear-gradient(135deg,#0EA5E9,#8B5CF6);border:none;box-shadow:0 0 16px rgba(14,165,233,.3);}
+.pb-send:hover{box-shadow:0 0 24px rgba(14,165,233,.5);}
+.pb-send svg{color:#fff !important;}
+/* Autocomplete */
+.ac-drop{
+  position:absolute;bottom:calc(100% + 8px);left:0;right:0;
+  background:rgba(7,12,28,.97);backdrop-filter:blur(24px);
+  border:1px solid var(--gbh);border-radius:var(--rl);overflow:hidden;
+  z-index:50;display:none;
+}
+.ac-drop.open{display:block;animation:acIn .18s ease;}
+@keyframes acIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.ac-row{display:flex;align-items:center;gap:9px;padding:9px 14px;font-size:12.5px;color:var(--sec);cursor:none;transition:background .1s;}
+.ac-row:hover,.ac-row.sel{background:var(--bd);color:var(--text);}
+.ac-row svg{width:13px;height:13px;color:var(--blue);flex-shrink:0;}
+.ac-match{color:var(--b2);}
+.ac-footer{padding:5px 14px;font-size:10px;color:var(--muted);border-top:1px solid var(--gb);display:flex;justify-content:space-between;}
+
+/* ════════════════════════════
+   RIGHT PANEL
+════════════════════════════ */
+.right-panel{
+  width:var(--rpw);flex-shrink:0;
+  background:rgba(5,9,20,.88);backdrop-filter:blur(24px);
+  border-left:1px solid var(--gb);
+  display:flex;flex-direction:column;overflow:hidden;z-index:20;
+}
+.rp-tabs{
+  display:flex;border-bottom:1px solid var(--gb);padding:0 12px;flex-shrink:0;
+}
+.rp-tab{
+  padding:12px 10px;font-size:11px;color:var(--muted);cursor:none;
+  border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;
+}
+.rp-tab:hover{color:var(--sec);}
+.rp-tab.active{color:var(--b2);border-bottom-color:var(--blue);}
+
+.rp-content{flex:1;overflow-y:auto;padding:12px;}
+.rp-content::-webkit-scrollbar{width:3px;}
+.rp-content::-webkit-scrollbar-thumb{background:var(--gb);border-radius:3px;}
+
+/* Insight cards */
+.ic{
+  background:var(--glass2);border:1px solid var(--gb);border-radius:var(--rl);
+  padding:12px;margin-bottom:8px;transition:border-color .15s;cursor:none;
+}
+.ic:hover{border-color:var(--gbh);}
+.ic-head{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.ic-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.ic-icon.blue{background:var(--bd);}
+.ic-icon.violet{background:var(--vd);}
+.ic-icon.teal{background:var(--td);}
+.ic-icon.green{background:var(--gd);}
+.ic-icon.amber{background:var(--ad);}
+.ic-title{font-size:12px;font-weight:600;color:var(--text);}
+.ic-badge{margin-left:auto;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:20px;}
+.ic-badge.new{background:var(--bd);color:var(--b2);}
+.ic-badge.live{background:var(--gd);color:var(--green);}
+.ic-badge.warn{background:var(--ad);color:var(--amber);}
+.ic-body{font-size:11.5px;color:var(--sec);line-height:1.6;}
+
+/* Data grid */
+.data-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;}
+.dc{
+  background:var(--s1);border:1px solid var(--gb);border-radius:10px;
+  padding:9px 10px;text-align:center;cursor:none;transition:border-color .15s;
+}
+.dc:hover{border-color:rgba(14,165,233,.25);}
+.dc-label{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:3px;}
+.dc-val{font-size:14px;font-weight:700;color:var(--text);font-family:'Space Grotesk';letter-spacing:-.01em;}
+.dc-sub{font-size:9.5px;margin-top:2px;}
+.dc-sub.up{color:var(--green);}
+.dc-sub.dn{color:var(--red);}
+.dc-sub.nt{color:var(--muted);}
+
+/* News feed */
+.news-item{
+  padding:9px 0;border-bottom:1px solid var(--gb);
+  display:flex;gap:9px;cursor:none;transition:opacity .15s;
+}
+.news-item:last-child{border-bottom:none;}
+.news-item:hover{opacity:.8;}
+.news-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-top:4px;}
+.news-text{font-size:11px;color:var(--sec);line-height:1.5;flex:1;}
+.news-time{font-size:10px;color:var(--muted);white-space:nowrap;margin-top:1px;}
+
+/* Architecture mini-diagram */
+.arch-card{
+  background:linear-gradient(135deg,rgba(14,165,233,.06),rgba(139,92,246,.06));
+  border:1px solid rgba(14,165,233,.15);border-radius:var(--rl);padding:12px;
+  margin-bottom:8px;
+}
+.arch-title{font-size:11px;font-weight:600;color:var(--b2);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.arch-title svg{width:12px;height:12px;}
+.arch-layer{display:flex;align-items:center;gap:6px;margin-bottom:5px;}
+.al-box{flex:1;padding:5px 8px;border-radius:7px;font-size:10px;font-weight:500;text-align:center;}
+.al-box.f{background:var(--bd);color:var(--b2);}
+.al-box.b{background:var(--vd);color:var(--violet);}
+.al-box.ai{background:var(--td);color:var(--teal);}
+.al-box.m{background:var(--gd);color:var(--green);}
+.al-box.o{background:var(--ad);color:var(--amber);}
+.al-arrow{font-size:10px;color:var(--muted);}
+
+/* Self-learn card */
+.sl-card{
+  background:rgba(139,92,246,.07);border:1px solid rgba(139,92,246,.2);
+  border-radius:var(--rl);padding:11px;margin-bottom:8px;
+}
+.sl-title{font-size:11px;font-weight:600;color:var(--violet);margin-bottom:5px;display:flex;align-items:center;gap:5px;}
+.sl-steps{display:flex;flex-wrap:wrap;gap:4px;}
+.sl-step{font-size:9.5px;color:var(--sec);background:var(--gb);border:1px solid var(--gb);padding:3px 8px;border-radius:20px;display:flex;align-items:center;gap:4px;}
+.sl-step::after{content:'→';color:var(--violet);font-size:9px;}
+.sl-step:last-child::after{content:'';}
+
+/* CTA */
+.rp-cta{padding:10px 12px;flex-shrink:0;border-top:1px solid var(--gb);}
+.rp-cta-btn{
+  width:100%;padding:13px;border-radius:var(--rx);border:none;
+  background:linear-gradient(90deg,#0369A1,#0EA5E9,#38BDF8);
+  font-family:'Space Grotesk';font-size:14px;font-weight:600;color:#fff;cursor:none;
+  position:relative;overflow:hidden;transition:all .2s;letter-spacing:-.01em;
+}
+.rp-cta-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);transform:translateX(-100%);transition:transform .6s;}
+.rp-cta-btn:hover::before{transform:translateX(100%);}
+.rp-cta-btn:hover{transform:translateY(-1px);box-shadow:0 10px 30px rgba(14,165,233,.45);}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);
+  background:rgba(7,12,28,.95);backdrop-filter:blur(20px);
+  border:1px solid var(--gbh);border-radius:var(--rl);
+  padding:10px 20px;font-size:12px;color:var(--text);
+  z-index:9000;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;
+  box-shadow:0 4px 24px rgba(0,0,0,.5);
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* Load-in */
+.sidebar,.center,.right-panel{animation:panelIn .5s ease both;}
+.sidebar{animation-delay:.05s;opacity:0;}
+.center{animation-delay:.1s;opacity:0;}
+.right-panel{animation-delay:.15s;opacity:0;}
+@keyframes panelIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* Misc */
+.mag{transition:transform .4s cubic-bezier(.23,1,.32,1);}
+.sep{height:1px;background:var(--gb);margin:8px 0;}
+.nexus-modal{
+
+    position:fixed;
+    inset:0;
+
+    background:rgba(0,0,0,.7);
+
+    display:none;
+
+    justify-content:center;
+    align-items:center;
+
+    z-index:99999;
+}
+
+.nexus-modal.show{
+
+    display:flex;
+}
+
+.nexus-modal-box{
+
+    width:420px;
+
+    padding:24px;
+
+    border-radius:20px;
+
+    background:#0B1220;
+
+    border:1px solid rgba(255,255,255,.1);
+}
+
+.nexus-modal-box h3{
+
+    margin-bottom:15px;
+}
+
+.nexus-modal-box input{
+
+    width:100%;
+
+    padding:12px;
+
+    border-radius:10px;
+
+    border:none;
+
+    margin-bottom:15px;
+}
+
+.modal-actions{
+
+    display:flex;
+
+    gap:10px;
+
+    justify-content:flex-end;
+}
+
+.card{
+    padding:16px;
+    border-radius:14px;
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.08);
+}
+
+.card h1{
+    margin-top:10px;
+}
+
+
+</style>
+</head>
+<body>
+
+<canvas id="nexus-bg"></canvas>
+<div id="cd"></div>
+<div id="cr"></div>
+<div class="toast" id="toast"></div>
+<div id="nexusModal" class="nexus-modal">
+
+    <div class="nexus-modal-box">
+
+        <h3 id="modalTitle">
+            Vibrantic Action
+        </h3>
+
+        <input
+            id="modalInput"
+            type="text"
+            placeholder="Enter value..."
+        >
+
+        <div class="modal-actions">
+
+            <button id="modalCancel">
+                Cancel
+            </button>
+
+            <button id="modalSubmit">
+                Submit
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="app">
+
+<!-- ══════════════════ SIDEBAR ══════════════════ -->
+<aside class="sidebar">
+  <div class="sb-logo">
+   <div class="sb-logo-mark">
+    <img
+        src="/assets/Screenshot 2026-06-22 222648.png"
+        alt="Vibrantic AI"
+    >
+</div>
+    <div>
+      <div class="sb-logo-text">VIBRANTIC AI</div>
+      <div class="sb-logo-sub">Agentic Intelligence Platform</div>
+    </div>
+  </div>
+
+  <div class="sb-search mag">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <span>Quick search</span><kbd>⌘K</kbd>
+  </div>
+
+  <div class="nav-grp">
+    <div class="nav-grp-label">Workspace</div>
+    <div class="nav-item active mag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chat
+    </div>
+    <div class="nav-item mag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard
+    </div>
+    <div class="nav-item mag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Memory
+      <span class="nbadge green">12</span>
+    </div>
+    <div class="nav-item mag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Analytics
+    </div>
+  </div>
+
+  <div class="nav-divider"></div>
+
+  <div class="nav-grp">
+    <div class="nav-grp-label">Tools</div>
+    <div class="nav-item mag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg>Agent Hub
+      <span class="nbadge">5</span>
+    </div>
+    <div class="nav-item mag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Security
+      <span class="nbadge red">1</span>
+    </div>
+    <div class="nav-item mag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Private VPN
+    </div>
+    <div class="nav-item mag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings
+    </div>
+  </div>
+
+  <div class="nav-divider"></div>
+  <div class="nav-grp-label" style="padding:4px 10px;font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);">Active Agents</div>
+  <div class="agent-strip">
+
+    <div id="activeAgentsPanel">
+
+        <div class="agent-chip">
+
+            <div class="ac-info">
+
+                <div class="ac-name">
+                    No Active Agents
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+  <div class="sb-bottom">
+    <div class="sb-user mag">
+      <div class="sb-av">A</div>
+      <div class="sb-uname">Alex</div>
+      <div class="sb-user-right">
+        <div class="sb-icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+      </div>
+    </div>
+    <div style="font-size:9px;color:var(--muted);padding:2px 10px;display:flex;align-items:center;gap:5px;margin-top:2px;"><div style="width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 5px var(--green);"></div>Pro Plan · Neural Edition</div>
+  </div>
+</aside>
+
+<!-- ══════════════════ CENTER ══════════════════ -->
+<main class="center">
+  <!-- Top bar -->
+  <div class="center-top">
+    <div class="ct-greeting">
+      <div class="ct-hello">Good <span id="timeGreet">Evening</span>, Alex</div>
+      <div class="ct-sub">Your AI OS is active — <span id="agentCount">4</span> agents running, productivity at <span style="color:var(--green)">87%</span></div>
+    </div>
+    <div class="ct-widgets">
+      <div class="ct-widget mag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg>
+        <span class="ct-widget-val" id="weatherDisp">28°C</span>
+        <span>Partly cloudy</span>
+      </div>
+      <div class="ct-widget mag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        <div class="ct-widget-dot" style="background:var(--green);box-shadow:0 0 5px var(--green);"></div>
+        <span>4 agents live</span>
+      </div>
+      <div class="ct-widget mag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>3 tasks today</span>
+      </div>
+    </div>
+    <div class="model-sel mag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+      Nexus Pro · GPT-4o
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="10" height="10"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+  </div>
+
+  <!-- Ticker -->
+  <div class="ticker-bar">
+    <span class="ticker-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>
+    <div class="ticker-scroll-wrap">
+      <div class="ticker-inner" id="tickerInner"><!-- JS fills --></div>
+    </div>
+  </div>
+
+  <!-- Chat area -->
+  <div class="chat-area" id="chatArea">
+
+    <div class="msg ai">
+      <div class="msg-av ai">NX</div>
+      <div class="msg-content">
+        <div class="msg-meta"><span class="msg-name">Nexus AI</span><span class="msg-time">just now</span></div>
+        <div class="msg-body">
+          Welcome back, Alex. I've reviewed your session history and pre-loaded <strong>3 personalized insights</strong> for today. Your research agent has finished scanning the AI market — <code>14 sources cited</code>. Would you like a summary, or shall we dive into something new?
+        </div>
+        <div class="msg-chips">
+          <span class="msg-chip blue">Personalized</span>
+          <span class="msg-chip teal">Memory-aware</span>
+          <span class="msg-chip violet">RAG-powered</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="msg user">
+      <div class="msg-av user">A</div>
+      <div class="msg-content">
+        <div class="msg-meta" style="justify-content:flex-end"><span class="msg-time">5m ago</span><span class="msg-name">You</span></div>
+        <div class="msg-body">What's the best agentic AI architecture I should use for building autonomous task runners with human approval checkpoints?</div>
+      </div>
+    </div>
+
+    <div class="msg ai" id="typingRow">
+      <div class="msg-av ai">NX</div>
+      <div class="msg-content">
+        <div class="msg-meta"><span class="msg-name">Nexus AI</span><span class="msg-time">typing...</span></div>
+        <div class="typing-row" id="typingIndicator">
+          <div class="typing-dots"><span></span><span></span><span></span></div>
+          <span class="typing-text">Nexus is synthesizing from memory + RAG...</span>
+        </div>
+        <div class="msg-body" id="aiReplyBody" style="display:none;"></div>
+        <div class="msg-chips" id="aiReplyChips" style="display:none;">
+          <span class="msg-chip blue">Architecture</span>
+          <span class="msg-chip violet">Agentic AI</span>
+          <span class="msg-chip teal">Best practice</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Prompt cards -->
+  <div class="prompt-deck">
+    <div class="pd-label">Suggested Actions</div>
+    <div class="pd-grid" id="promptGrid"><!-- JS fills --></div>
+  </div>
+
+  <!-- Prompt bar -->
+  <div class="prompt-bar">
+    <div class="pb-box">
+      <div class="ac-drop" id="acDrop">
+        <div id="acRows"></div>
+        <div class="ac-footer"><span>↑↓ navigate</span><span>Tab to complete · Esc dismiss</span></div>
+      </div>
+      <div class="pb-add mag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </div>
+      <textarea class="pb-textarea" id="pbInput" rows="1" placeholder="Ask Nexus anything — type or let AI complete your thought..."></textarea>
+      <div class="pb-actions">
+        <div class="pb-btn mag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></div>
+        <div class="pb-btn mag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div>
+        <div class="pb-btn pb-send mag" id="sendBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-top:7px;font-size:10px;color:var(--muted);">
+      <span>Model: <span style="color:var(--sec)">Nexus Pro</span></span>
+      <span>·</span><span>Memory: <span style="color:var(--green)">On</span></span>
+      <span>·</span><span>RAG: <span style="color:var(--green)">Active</span></span>
+      <span>·</span><span>Agents: <span style="color:var(--sec)">4 running</span></span>
+    </div>
+  </div>
+</main>
+
+<!-- ══════════════════ RIGHT PANEL ══════════════════ -->
+<aside class="right-panel">
+  <div class="rp-tabs">
+  <div class="rp-tab active" data-tab="insights">Insights</div>
+  <div class="rp-tab" data-tab="markets">Markets</div>
+  <div class="rp-tab" data-tab="agents">Agents</div>
+  <div class="rp-tab" data-tab="system">System</div>
+</div>
+
+  <div class="rp-content" id="rpContent">
+
+    <!-- Self-learning -->
+    <div class="sl-card">
+      <div class="sl-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        Self-Learning Engine Active
+      </div>
+      <div class="sl-steps">
+        <span class="sl-step">Prompts</span>
+        <span class="sl-step">Embeddings</span>
+        <span class="sl-step">Vector DB</span>
+        <span class="sl-step">Preference Engine</span>
+        <span class="sl-step">Better Suggestions</span>
+      </div>
+    </div>
+
+    <!-- AI Insights -->
+    <div class="ic">
+      <div class="ic-head">
+        <div class="ic-icon blue">🔍</div>
+        <div class="ic-title">Research complete</div>
+        <div class="ic-badge new">New</div>
+      </div>
+      <div class="ic-body">Your Research Agent finished scanning AI market reports. <strong>14 sources</strong>, key finding: agentic AI adoption up 340% in enterprise Q1 2025.</div>
+    </div>
+
+    <div class="ic">
+      <div class="ic-head">
+        <div class="ic-icon amber">⚠️</div>
+        <div class="ic-title">Security alert</div>
+        <div class="ic-badge warn">Alert</div>
+      </div>
+      <div class="ic-body">Spam Shield detected a phishing attempt from <code>billing@amaz0n-support.cc</code>. Blocked and quarantined.</div>
+    </div>
+
+    <div class="ic">
+      <div class="ic-head">
+        <div class="ic-icon teal">📈</div>
+        <div class="ic-title">Finance signal</div>
+        <div class="ic-badge live">Live</div>
+      </div>
+      <div class="ic-body">BTC crossed $68k resistance. Your Finance Agent suggests reviewing your watchlist — 3 assets show momentum breakout signals.</div>
+    </div>
+
+    <!-- Live data -->
+    <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:8px;">Live Market Data</div>
+    <div class="data-grid">
+      <div class="dc mag">
+        <div class="dc-label">BTC/USD</div>
+        <div class="dc-val" id="rp-btc">$68,142</div>
+        <div class="dc-sub up" id="rp-btc-c">▲ 4.2%</div>
+      </div>
+      <div class="dc mag">
+        <div class="dc-label">ETH/USD</div>
+        <div class="dc-val" id="rp-eth">$3,521</div>
+        <div class="dc-sub up">▲ 1.8%</div>
+      </div>
+      <div class="dc mag">
+        <div class="dc-label">USD/INR</div>
+        <div class="dc-val">₹83.41</div>
+        <div class="dc-sub dn">▼ 0.1%</div>
+      </div>
+      <div class="dc mag">
+        <div class="dc-label">NIFTY 50</div>
+        <div class="dc-val">22,456</div>
+        <div class="dc-sub nt">→ Flat</div>
+      </div>
+    </div>
+
+    <!-- Architecture diagram -->
+    <div class="arch-card">
+      <div class="arch-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        Nexus AI OS Architecture
+      </div>
+      <div class="arch-layer"><div class="al-box f">Frontend · Next.js · GSAP</div><span class="al-arrow">↓</span></div>
+      <div class="arch-layer"><div class="al-box b">Backend · FastAPI · Node.js</div><span class="al-arrow">↓</span></div>
+      <div class="arch-layer"><div class="al-box ai">AI Layer · GPT-4o · Claude · Gemini</div><span class="al-arrow">↓</span></div>
+      <div class="arch-layer"><div class="al-box m">Memory · Pinecone · RAG · KG</div><span class="al-arrow">↓</span></div>
+      <div class="arch-layer"><div class="al-box o">Observability · Logs · Rate Limiting</div></div>
+    </div>
+
+    <!-- News feed -->
+    <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:8px;">AI News Feed</div>
+    <div id="newsFeed"></div>
+
+  </div>
+
+  <!-- CTA -->
+  <div class="rp-cta">
+    <button class="rp-cta-btn mag" id="ctaBtn">✦ Launch Full AI Plan</button>
+  </div>
+</aside>
+
+</div><!-- /app -->
+
+<script>
+/* ══════════════════════════════════════════════
+   CANVAS: NEON GRID + NEURAL NODES
+══════════════════════════════════════════════ */
+(function(){
+  const cv=document.getElementById('nexus-bg'),ctx=cv.getContext('2d');
+  let W,H,nodes=[];const N=55,MAXD=125,MX=-9999,MY=-9999;let mx=MX,my=MY;
+
+  function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+  window.addEventListener('resize',()=>{resize();init();});
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+
+  function init(){
+    nodes=[];
+    for(let i=0;i<N;i++)nodes.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,ox:0,oy:0,r:Math.random()*1.8+.8});
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // Grid
+    ctx.strokeStyle='rgba(14,165,233,0.04)';ctx.lineWidth=1;
+    const gs=60;
+    for(let x=0;x<W;x+=gs){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=gs){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+    nodes.forEach(n=>{
+      const dx=mx-n.x,dy=my-n.y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<200){const f=.014*(1-d/200);n.ox+=dx*f;n.oy+=dy*f;}
+      n.ox*=.91;n.oy*=.91;
+      n.x+=n.vx+n.ox;n.y+=n.vy+n.oy;
+      if(n.x<0||n.x>W)n.vx*=-1;
+      if(n.y<0||n.y>H)n.vy*=-1;
+    });
+
+    for(let i=0;i<nodes.length;i++){
+      for(let j=i+1;j<nodes.length;j++){
+        const a=nodes[i],b=nodes[j];
+        const dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy);
+        if(d<MAXD){
+          const al=(1-d/MAXD)*.3;
+          const g=ctx.createLinearGradient(a.x,a.y,b.x,b.y);
+          g.addColorStop(0,`rgba(14,165,233,${al})`);
+          g.addColorStop(1,`rgba(139,92,246,${al*.6})`);
+          ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+          ctx.strokeStyle=g;ctx.lineWidth=.7;ctx.stroke();
+        }
+      }
+    }
+    nodes.forEach(n=>{
+      const g2=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r*3);
+      g2.addColorStop(0,'rgba(56,189,248,.8)');g2.addColorStop(1,'rgba(56,189,248,0)');
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r*3,0,Math.PI*2);ctx.fillStyle=g2;ctx.fill();
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fillStyle='rgba(125,211,252,.9)';ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  resize();init();draw();
+})();
+
+/* ══════════════════════════════════════════════
+   MAGNETIC CURSOR
+══════════════════════════════════════════════ */
+(function(){
+  const dot=document.getElementById('cd'),ring=document.getElementById('cr');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px';});
+  (function loop(){rx+=(mx-rx)*.13;ry+=(my-ry)*.13;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+  document.querySelectorAll('.mag').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.body.classList.add('cursor-hover'));
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('cursor-hover'));
+    el.addEventListener('mousemove',function(e){
+      const r=this.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+      this.style.transform=`translate(${x*.22}px,${y*.22}px)`;this.style.transition='transform .08s';
+    });
+    el.addEventListener('mouseleave',function(){
+      this.style.transform='';this.style.transition='transform .55s cubic-bezier(.23,1,.32,1)';
+    });
+  });
+})();
+
+/* ══════════════════════════════════════════════
+   TIME GREETING
+══════════════════════════════════════════════ */
+(function(){
+  const h=new Date().getHours();
+  const g=h<5?'Night':h<12?'Morning':h<17?'Afternoon':h<21?'Evening':'Night';
+  document.getElementById('timeGreet').textContent=g;
+})();
+
+/* ══════════════════════════════════════════════
+   TICKER
+══════════════════════════════════════════════ */
+(function(){
+  const data=[
+    {l:'BTC',v:'$68,142',c:'+4.2%',up:true},{l:'ETH',v:'$3,521',c:'+1.8%',up:true},
+    {l:'NIFTY',v:'22,456',c:'-0.4%',up:false},{l:'SENSEX',v:'73,891',c:'+0.2%',up:true},
+    {l:'USD/INR',v:'₹83.41',c:'-0.1%',up:false},{l:'GOLD',v:'$2,340',c:'+0.6%',up:true},
+    {l:'AAPL',v:'$189.42',c:'+0.9%',up:true},{l:'MSFT',v:'$424.16',c:'+1.2%',up:true},
+    {l:'EUR/USD',v:'1.0842',c:'+0.3%',up:true},{l:'BNB',v:'$412',c:'+2.1%',up:true},
+  ];
+  const d2=[...data,...data];
+  document.getElementById('tickerInner').innerHTML=d2.map(i=>
+    `<div class="ti"><span class="ti-l">${i.l}</span><span class="ti-v">${i.v}</span><span class="ti-c ${i.up?'up':'dn'}">${i.c}</span></div><div class="ti-sep"></div>`
+  ).join('');
+  // Live fluctuation
+  setInterval(()=>{
+    const btc =
+    document.getElementById(
+        'rp-btc'
+    );
+
+const btcChange =
+    document.getElementById(
+        'rp-btc-c'
+    );
+
+if(btc && btcChange){
+
+    const b =
+        68000 +
+        Math.round(
+            (Math.random()-.5)*800
+        );
+
+    btc.textContent =
+        '$' + b.toLocaleString();
+
+    const bc =
+        ((Math.random()*6-1.5)
+        .toFixed(1));
+
+    btcChange.textContent =
+        (bc>0 ? '▲ ' : '▼ ')
+        + Math.abs(bc)
+        + '%';
+
+    btcChange.className =
+        'dc-sub ' +
+        (bc>0 ? 'up' : 'dn');
+
+}
+  },4000);
+})();
+
+/* ══════════════════════════════════════════════
+   PROMPT CARDS
+══════════════════════════════════════════════ */
+(function(){
+  const cards=[
+    {i:'🤖',t:'Create Agent',d:'Deploy a new autonomous agent for any workflow',tag:'Agentic',tc:'b',glow:'rgba(14,165,233,.1)'},
+    {i:'🔍',t:'Analyze Website',d:'Deep scan any URL for insights, SEO, performance',tag:'Research',tc:'t',glow:'rgba(20,184,166,.1)'},
+    {i:'🛡️',t:'Security Scan',d:'AI-powered threat detection across your digital footprint',tag:'Security',tc:'v',glow:'rgba(139,92,246,.1)'},
+    {i:'📊',t:'Market Brief',d:'Personalized market intelligence for your watchlist',tag:'Finance',tc:'g',glow:'rgba(16,185,129,.1)'},
+    {i:'📧',t:'Smart Email',d:'Draft, summarize, or reply to emails using AI',tag:'Productivity',tc:'a',glow:'rgba(245,158,11,.1)'},
+    {i:'🌐',t:'Private Search',d:'Web research via Tor — zero tracking, full results',tag:'Privacy',tc:'b',glow:'rgba(14,165,233,.1)'},
+  ];
+  document.getElementById('promptGrid').innerHTML=cards.map(c=>
+    `<div class="pd-card mag" style="--glow:${c.glow}" onclick="handlePromptCard('${c.t}')">
+      <div class="pd-icon">${c.i}</div>
+      <div class="pd-title">${c.t}</div>
+      <div class="pd-desc">${c.d}</div>
+      <span class="pd-tag ${c.tc}">${c.tag}</span>
+    </div>`
+  ).join('');
+  // Re-add mag listeners for dynamically created cards
+  document.querySelectorAll('#promptGrid .mag').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.body.classList.add('cursor-hover'));
+    el.addEventListener('mouseleave',()=>{document.body.classList.remove('cursor-hover');el.style.transform='';el.style.transition='transform .55s cubic-bezier(.23,1,.32,1)';});
+    el.addEventListener('mousemove',function(e){
+      const r=this.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+      this.style.transform=`translate(${x*.18}px,${y*.18}px) scale(1.02)`;this.style.transition='transform .08s';
+    });
+  });
+})();
+window.handlePromptCard = async function(t){
+
+  if(t === "Create Agent"){
+
+    const name =
+        await openModal(
+            "Agent Name"
+        );
+
+    if(!name) return;
+
+    const type =
+        await openModal(
+            "Agent Type"
+        );
+
+    if(!type) return;
+
+    const description =
+        await openModal(
+            "Description"
+        );
+
+    if(!description) return;
+
+    try{
+
+        const response =
+            await fetch(
+                "/create-agent",
+                {
+                    method:"POST",
+                    headers:{
+                        "Content-Type":
+                        "application/json"
+                    },
+                    body:JSON.stringify({
+                        name,
+                        type,
+                        description
+                    })
+                }
+            );
+
+        const data =
+            await response.json();
+
+        showToast(
+            `${data.agent.name} created`
+        );
+
+        const area =
+            document.getElementById(
+                "chatArea"
+            );
+
+        area.innerHTML = `
+            <div class="msg ai">
+
+                <div class="msg-content">
+
+                    <h2>
+                        🤖 Agent Created
+                    </h2>
+
+                    <p>
+                        Name:
+                        ${data.agent.name}
+                    </p>
+
+                    <p>
+                        Type:
+                        ${data.agent.type}
+                    </p>
+
+                    <p>
+                        ${data.agent.description}
+                    </p>
+
+                </div>
+
+            </div>
+        `;
+
+    }
+    catch(error){
+
+        console.error(error);
+
+        showToast(
+            "Agent creation failed"
+        );
+
+    }
+
+    return;
+}
+
+    if(t === "Smart Email"){
+
+    const prompt = await openModal(
+    "Describe the Email"
+);
+
+    if(!prompt) return;
+
+    try{
+
+        const response =
+            await fetch(
+                "/smart-email",
+                {
+                    method:"POST",
+                    headers:{
+                        "Content-Type":
+                        "application/json"
+                    },
+                    body:JSON.stringify({
+                        prompt:prompt
+                    })
+                }
+            );
+
+        const data =
+            await response.json();
+
+        const area =
+            document.getElementById(
+                "chatArea"
+            );
+
+        const msg =
+            document.createElement(
+                "div"
+            );
+
+        msg.className =
+            "msg ai";
+
+        msg.innerHTML = `
+            <div class="msg-av ai">
+                NX
+            </div>
+
+            <div class="msg-content">
+
+                <div class="msg-meta">
+
+                    <span class="msg-name">
+                        Smart Email
+                    </span>
+
+                </div>
+
+                <div class="msg-body">
+
+                    ${data.email}
+
+                </div>
+
+            </div>
+        `;
+
+        area.appendChild(msg);
+
+        area.scrollTop =
+            area.scrollHeight;
+
+        showToast(
+            "Email generated"
+        );
+
+    }
+    catch(error){
+
+        console.error(error);
+
+        showToast(
+            "Email generation failed"
+        );
+
+    }
+
+    return;
+}
+  
+    if(t === "Security Scan"){
+
+    const domain = await openModal(
+    "Enter Domain"
+);
+
+    if(!domain) return;
+
+    try{
+
+        const response =
+            await fetch(
+                "/security-scan",
+                {
+                    method:"POST",
+                    headers:{
+                        "Content-Type":
+                        "application/json"
+                    },
+                    body:JSON.stringify({
+                        domain:domain
+                    })
+                }
+            );
+
+        const data =
+            await response.json();
+
+        const area =
+            document.getElementById(
+                "chatArea"
+            );
+
+        area.innerHTML = `
+            <div class="msg ai">
+
+                <div class="msg-content">
+
+                    <h2>
+                        🛡 Security Report
+                    </h2>
+
+                    <br>
+
+                    <p>
+                        <strong>Domain:</strong>
+                        ${data.domain}
+                    </p>
+
+                    <p>
+                        <strong>Risk Score:</strong>
+                        ${data.risk_score}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        ${data.status}
+                    </p>
+
+                    <br>
+
+                    <h3>
+                        Issues Found
+                    </h3>
+
+                    <ul>
+                        ${data.issues
+                            .map(
+                                i =>
+                                `<li>${i}</li>`
+                            )
+                            .join("")
+                        }
+                    </ul>
+
+                </div>
+
+            </div>
+        `;
+
+        showToast(
+            "Security scan complete"
+        );
+
+    }
+    catch(error){
+
+        console.error(error);
+
+        showToast(
+            "Security scan failed"
+        );
+
+    }
+
+    return;
+}
+
+if(t === "Market Brief"){
+
+    const area =
+        document.getElementById(
+            "chatArea"
+        );
+
+    area.innerHTML = `
+        <h2>📊 Market Brief</h2>
+
+        <br>
+
+        <div class="card">
+
+            <h3>BTC</h3>
+
+            <p>
+                $68,000
+            </p>
+
+        </div>
+
+        <br>
+
+        <div class="card">
+
+            <h3>ETH</h3>
+
+            <p>
+                $3,500
+            </p>
+
+        </div>
+
+        <br>
+
+        <div class="card">
+
+            Today's outlook:
+            Market remains bullish.
+        </div>
+    `;
+
+    return;
+}
+
+if(t === "Private Search"){
+
+    const query =
+        await openModal(
+            "Private Search"
+        );
+
+    if(!query) return;
+
+    const area =
+        document.getElementById(
+            "chatArea"
+        );
+
+    area.innerHTML = `
+        <h2>
+            🌐 Private Search
+        </h2>
+
+        <br>
+
+        <div class="card">
+
+            Searching:
+
+            <strong>
+                ${query}
+            </strong>
+
+            <br><br>
+
+            Results found via
+            Nexus Secure Gateway.
+
+        </div>
+    `;
+
+    return;
+}
+
+    if(t === "Analyze Website"){
+
+      const url = await openModal(
+    "Enter Website URL"
+);
+
+      if(!url) return;
+
+        showToast("Analyzing website...");
+
+        try{
+
+            const response = await fetch("/analyze-website",{
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify({
+                    url:url
+                })
+            });
+
+            const data = await response.json();
+
+            const area = document.getElementById('chatArea');
+
+            const msg = document.createElement('div');
+
+            msg.className = 'msg ai';
+
+            msg.innerHTML = `
+            <div class="msg-av ai">NX</div>
+
+            <div class="msg-content">
+
+                <div class="msg-meta">
+                    <span class="msg-name">Website Analyzer</span>
+                </div>
+
+                <div class="msg-body">
+
+                    <strong>${data.summary}</strong>
+
+                    <br><br>
+
+                    SEO Score: ${data.seo_score}
+
+                    <br><br>
+
+                    Suggestions:
+
+                    <ul>
+                        ${data.suggestions.map(
+                            s => `<li>${s}</li>`
+                        ).join('')}
+                    </ul>
+
+                </div>
+
+            </div>
+            `;
+
+            area.appendChild(msg);
+
+            area.scrollTop = area.scrollHeight;
+
+        }
+        catch(error){
+
+            console.error(error);
+
+            showToast("Website analysis failed");
+
+        }
+
+        return;
+    }
+
+    document.getElementById('pbInput').value =
+        'Help me with: ' + t;
+
+    showToast(
+        'Prompt loaded — press Enter to send ↵'
+    );
+};
+
+/* ══════════════════════════════════════════════
+   AUTOCOMPLETE
+══════════════════════════════════════════════ */
+(function(){
+  const inp=document.getElementById('pbInput'),drop=document.getElementById('acDrop'),rows=document.getElementById('acRows');
+  let sel=-1;
+  const suggestions=[
+    "What is the best agentic AI architecture for autonomous tasks?",
+    "Analyze the latest AI market trends for Q2 2025",
+    "Create an email agent that handles my inbox automatically",
+    "How does RAG (Retrieval Augmented Generation) work?",
+    "Show me a security scan of my digital footprint",
+    "Deploy a finance agent to monitor my portfolio",
+    "What are the best practices for vector database memory?",
+    "Build a self-learning recommendation system for my app",
+    "How to set up a private search using Tor routing?",
+    "Compare Claude vs GPT-4o for enterprise agent tasks",
+    "Generate a research report on blockchain technology",
+    "What are the top AI tools for productivity in 2025?",
+    "How to implement human approval checkpoints in AI agents?",
+    "Explain model routing between small AI and large AI models",
+    "Set up observability and logging for my AI system",
+  ];
+  function render(val){
+    if(!val.trim()){drop.classList.remove('open');return;}
+    const m=suggestions.filter(s=>s.toLowerCase().includes(val.toLowerCase())).slice(0,5);
+    if(!m.length){drop.classList.remove('open');return;}
+    sel=-1;
+    rows.innerHTML=m.map((s,i)=>{
+      const idx=s.toLowerCase().indexOf(val.toLowerCase());
+      const pre=s.slice(0,idx),match=s.slice(idx,idx+val.length),post=s.slice(idx+val.length);
+      return `<div class="ac-row" data-v="${s.replace(/"/g,'&quot;')}" data-i="${i}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        ${pre}<span class="ac-match">${match}</span>${post}
+      </div>`;
+    }).join('');
+    drop.classList.add('open');
+    rows.querySelectorAll('.ac-row').forEach(r=>r.addEventListener('mousedown',e=>{e.preventDefault();inp.value=r.dataset.v;drop.classList.remove('open');}));
+  }
+  inp.addEventListener('input',e=>render(e.target.value));
+  inp.addEventListener('keydown',e=>{
+    const r=rows.querySelectorAll('.ac-row');
+    if(e.key==='ArrowDown'){sel=Math.min(sel+1,r.length-1);r.forEach((x,i)=>x.classList.toggle('sel',i===sel));}
+    else if(e.key==='ArrowUp'){sel=Math.max(sel-1,-1);r.forEach((x,i)=>x.classList.toggle('sel',i===sel));}
+    else if(e.key==='Enter'&&!e.shiftKey){if(sel>=0&&r[sel])inp.value=r[sel].dataset.v;drop.classList.remove('open');sendMsg();}
+    else if(e.key==='Escape')drop.classList.remove('open');
+  });
+  document.addEventListener('click',e=>{if(!drop.contains(e.target)&&e.target!==inp)drop.classList.remove('open');});
+})();
+
+/* ══════════════════════════════════════════════
+   CHAT SEND + AI REPLY
+══════════════════════════════════════════════ */
+async function sendMsg(){
+  const inp=document.getElementById('pbInput'),val=inp.value.trim();
+  if(!val)return;
+  const area=document.getElementById('chatArea');
+  const ts=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const um=document.createElement('div');
+  um.className='msg user';
+  um.innerHTML=`<div class="msg-av user">A</div><div class="msg-content"><div class="msg-meta" style="justify-content:flex-end"><span class="msg-time">${ts}</span><span class="msg-name">You</span></div><div class="msg-body">${val}</div></div>`;
+  area.appendChild(um);
+  inp.value='';area.scrollTop=area.scrollHeight;
+  showToast('Nexus is processing with RAG + memory...');
+  // AI typing
+  const typing=document.createElement('div');
+  typing.className='msg ai';
+  typing.innerHTML=`<div class="msg-av ai">NX</div><div class="msg-content"><div class="msg-meta"><span class="msg-name">Nexus AI</span><span class="msg-time">thinking...</span></div><div class="typing-row"><div class="typing-dots"><span></span><span></span><span></span></div><span class="typing-text">Processing via vector memory...</span></div></div>`;
+  area.appendChild(typing);area.scrollTop=area.scrollHeight;
+  try {
+
+    const response = await fetch("/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            message: val
+        })
+    });
+
+    const data = await response.json();
+
+    typing.remove();
+
+    const am = document.createElement('div');
+    am.className = 'msg ai';
+
+    const r = data.response || "No response received.";
+
+    am.innerHTML = `
+    <div class="msg-av ai">NX</div>
+    <div class="msg-content">
+        <div class="msg-meta">
+            <span class="msg-name">Nexus AI</span>
+            <span class="msg-time">${ts}</span>
+        </div>
+
+        <div class="msg-body">${r}</div>
+
+        <div class="msg-chips">
+            <span class="msg-chip blue">Gemini</span>
+            <span class="msg-chip teal">Memory</span>
+            <span class="msg-chip violet">Live</span>
+        </div>
+    </div>`;
+
+    area.appendChild(am);
+    area.scrollTop = area.scrollHeight;
+
+}
+catch(err){
+
+    typing.remove();
+
+    const am = document.createElement('div');
+
+    am.className = 'msg ai';
+
+    am.innerHTML = `
+    <div class="msg-av ai">NX</div>
+    <div class="msg-content">
+        <div class="msg-body">
+            Backend connection failed.
+        </div>
+    </div>`;
+
+    area.appendChild(am);
+
+    console.error(err);
+}
+}
+document.getElementById('sendBtn').addEventListener('click',sendMsg);
+document.getElementById('pbInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}});
+
+/* ══════════════════════════════════════════════
+   AI TYPING (initial message)
+══════════════════════════════════════════════ */
+(function(){
+  const ti=document.getElementById('typingIndicator'),rb=document.getElementById('aiReplyBody'),rc=document.getElementById('aiReplyChips');
+  const reply=`For <strong>autonomous task runners with human approval checkpoints</strong>, the recommended architecture is:<br><br>
+1. <strong>Event-driven Agent Orchestration</strong> — use a workflow engine (Temporal, Prefect) to define task graphs.<br>
+2. <strong>Model Routing Layer</strong> — small AI (<code>GPT-3.5</code>) for simple tasks, large AI (<code>GPT-4o</code>) for complex reasoning.<br>
+3. <strong>Approval Checkpoints</strong> — inject human-in-the-loop gates before any financial action, email send, or external API call.<br>
+4. <strong>Observability</strong> — log every agent decision with full context for auditability.<br><br>
+This is what powers Nexus agents internally. Want me to scaffold this architecture for your stack?`;
+  setTimeout(()=>{
+    ti.style.display='none';rb.style.display='block';rc.style.display='flex';
+    let i=0;(function t(){if(i<reply.length){rb.innerHTML=reply.slice(0,i+1);i++;setTimeout(t,i<100?14:7);}})();
+    document.getElementById('chatArea').scrollTop=99999;
+  },3000);
+})();
+
+/* ══════════════════════════════════════════════
+   RESEARCH AGENT TASK ROTATION
+══════════════════════════════════════════════ */
+(function(){
+  const tasks=['Scanning 14 sources...','Downloading AI papers...','Cross-referencing data...','Embedding findings...','Synthesizing report...','✓ Done — 14 cited'];
+  let i=0;const el=document.getElementById('ra-stat');
+  setInterval(()=>{i=(i+1)%tasks.length;if(el)el.textContent=tasks[i];},2300);
+})();
+
+/* ══════════════════════════════════════════════
+   NEWS FEED
+══════════════════════════════════════════════ */
+(function(){
+  const news=[
+    {t:'OpenAI launches GPT-5 with native agent reasoning',ti:'2m ago'},
+    {t:'India passes AI Governance Framework Bill 2025',ti:'14m ago'},
+    {t:'Anthropic Claude 4 achieves new reasoning benchmarks',ti:'1h ago'},
+    {t:'BTC crosses $68k — institutional buying accelerates',ti:'2h ago'},
+    {t:'Meta releases open-source agentic AI toolkit',ti:'3h ago'},
+    {t:'EU mandates human approval for high-risk AI decisions',ti:'5h ago'},
+  ];
+  document.getElementById('newsFeed').innerHTML=news.map(n=>
+    `<div class="news-item"><div class="news-dot"></div><div><div class="news-text">${n.t}</div><div class="news-time">${n.ti}</div></div></div>`
+  ).join('');
+})();
+
+/* ══════════════════════════════════════════════
+   RIGHT PANEL TAB SWITCHING
+══════════════════════════════════════════════ */
+document.querySelectorAll('.rp-tab').forEach(tab=>{
+  tab.addEventListener('click',function(){
+    document.querySelectorAll('.rp-tab').forEach(t=>t.classList.remove('active'));
+    this.classList.add('active');
+    showToast('Switched to '+this.textContent+' panel');
+  });
+});
+
+/* ══════════════════════════════════════════════
+   CTA BUTTON
+══════════════════════════════════════════════ */
+document.getElementById('ctaBtn').addEventListener('click',function(){
+  this.textContent='✦ Initializing AI Plan...';
+  showToast('Nexus AI Plan activated — all agents deployed');
+  setTimeout(()=>{this.textContent='✦ AI Plan Active ✓';this.style.background='linear-gradient(90deg,#065F46,#10B981)';},1800);
+});
+
+/* ══════════════════════════════════════════════
+   SIDEBAR NAV
+══════════════════════════════════════════════ */
+document.querySelectorAll('.nav-item').forEach(item=>{
+
+  item.addEventListener('click', async function(){
+
+    document.querySelectorAll('.nav-item')
+      .forEach(i=>i.classList.remove('active'));
+
+    this.classList.add('active');
+
+    const name =
+      this.textContent.trim().split('\n')[0].trim();
+      console.log("CLICKED:", name);
+
+    if(name === "Chat"){
+
+    location.reload();
+
+    return;
+}
+
+if(name === "Dashboard"){
+
+    try{
+
+        const response =
+            await fetch("/dashboard");
+
+        const data =
+            await response.json();
+
+        const area =
+            document.getElementById(
+                "chatArea"
+            );
+
+    area.innerHTML = `
+<div class="msg ai">
+
+    <div class="msg-content">
+
+        <h2>📊 Nexus Command Center</h2>
+
+        <br>
+
+        <div style="
+            display:grid;
+            grid-template-columns:repeat(2,1fr);
+            gap:15px;
+        ">
+
+            <div class="card">
+                <h3>🧠 Memories</h3>
+                <h1>${data.total_memories}</h1>
+            </div>
+
+            <div class="card">
+                <h3>🤖 Agents</h3>
+                <h1>${data.total_agents}</h1>
+            </div>
+
+            <div class="card">
+                <h3>⚡ Active</h3>
+                <h1>${data.active_agents}</h1>
+            </div>
+
+            <div class="card">
+                <h3>📈 Score</h3>
+                <h1>${data.productivity_score}%</h1>
+            </div>
+
+        </div>
+
+        <br>
+
+        <h3>🕒 Recent Activity</h3>
+
+        <div id="recentActivities"></div>
+
+    </div>
+
+</div>
+`;
+const recent =
+    document.getElementById(
+        "recentActivities"
+    );
+
+if(!recent){
+  console.error(
+    "recentlyActivity container not found"
+  );
+  return;
+}
+
+data.recent_activity
+.reverse()
+.forEach(item=>{
+
+    if(typeof item === "string") return;
+
+    recent.innerHTML += `
+        <div class="msg-body"
+             style="margin:8px 0;">
+
+            <strong>
+                ${item.role}
+            </strong>
+
+            <br>
+
+            ${item.message}
+
+        </div>
+    `;
+});
+
+showToast("Dashboard Loaded");
+  
+
+
+    }
+    catch(error){
+
+        console.error(error);
+
+        showToast("Dashboard load failed");
+
+    }
+
+    return;
+}
+    
+      if(name === "Memory"){
+
+    try{
+
+        const response =
+            await fetch("/memory");
+
+        const memory =
+            await response.json();
+
+        const area =
+            document.getElementById("chatArea");
+
+        const renderMemory = (list)=>{
+
+    area.innerHTML = `
+        <h2>🧠 Memory Center</h2>
+
+        <br>
+
+        <input
+            id="memorySearch"
+            placeholder="Search memories..."
+            style="
+                width:100%;
+                padding:12px;
+                border-radius:10px;
+                margin-bottom:15px;
+            "
+        >
+    `;
+
+    list.forEach(entry=>{
+
+        area.innerHTML += `
+            <div class="msg ${
+                entry.role === "user"
+                ? "user"
+                : "ai"
+            }">
+
+                <div class="msg-content">
+
+                    <div class="msg-meta">
+
+                        <span class="msg-name">
+                            ${entry.role}
+                        </span>
+
+                        <span class="msg-time">
+                            ${entry.timestamp}
+                        </span>
+
+                    </div>
+
+                    <div class="msg-body">
+                        ${entry.message}
+                    </div>
+
+                </div>
+
+            </div>
+        `;
+    });
+
+    const searchBox =
+    document.getElementById(
+        "memorySearch"
+    );
+
+searchBox.addEventListener(
+    "input",
+    function(){
+
+        const q =
+            this.value.toLowerCase();
+
+        document
+            .querySelectorAll(
+                ".msg"
+            )
+            .forEach(msg=>{
+
+                msg.style.display =
+                    msg.innerText
+                    .toLowerCase()
+                    .includes(q)
+                    ? "block"
+                    : "none";
+
+            });
+
+    }
+);
+};
+
+renderMemory([...memory].reverse());
+
+showToast("Memory Loaded");
+
+    }
+    catch(error){
+
+        console.error(error);
+
+        showToast("Failed to load memory");
+    }
+
+    return;
+}
+
+if(name === "Analytics"){
+
+    const area =
+        document.getElementById(
+            "chatArea"
+        );
+
+    const memCount =
+        document.querySelectorAll(
+            ".msg"
+        ).length;
+
+    area.innerHTML = `
+        <h2>📈 Analytics</h2>
+
+        <br>
+
+        <div class="card">
+            Total Messages: ${memCount}
+        </div>
+
+        <div class="card">
+            Active Agents:
+            ${activeAgents.length}
+        </div>
+
+        <div class="card">
+            Productivity Score:
+            87%
+        </div>
+    `;
+
+    return;
+}
+
+if(name === "Private VPN"){
+
+    const area =
+        document.getElementById(
+            "chatArea"
+        );
+
+    area.innerHTML = `
+        <h2>🌐 Private VPN</h2>
+
+        <br>
+
+        <div class="card">
+
+            <h3>
+                🟢 Connected
+            </h3>
+
+            <p>
+                DNS Protected
+            </p>
+
+            <p>
+                IP Protected
+            </p>
+
+            <p>
+                Kill Switch Active
+            </p>
+
+        </div>
+    `;
+
+    return;
+}
+
+if(name === "Settings"){
+
+    const area =
+        document.getElementById(
+            "chatArea"
+        );
+
+    area.innerHTML = `
+        <h2>⚙ Settings</h2>
+
+        <br>
+
+        <div class="card">
+
+            Theme:
+            Dark
+
+            <br><br>
+
+            Memory:
+            Enabled
+
+            <br><br>
+
+            Agents:
+            Enabled
+
+        </div>
+    `;
+
+    return;
+}
+
+
+     if(name === "Agent Hub"){
+
+    try{
+
+        const response =
+            await fetch("/agents");
+
+        const agents =
+            await response.json();
+
+        const area =
+            document.getElementById("chatArea");
+
+        area.innerHTML =
+            `<h2>🤖 Agent Hub</h2>`;
+
+        if(agents.length === 0){
+
+            area.innerHTML += `
+                <div class="msg ai">
+                    <div class="msg-content">
+                        No agents created yet.
+                    </div>
+                </div>
+            `;
+
+        } else {
+
+            agents.forEach(agent=>{
+
+                area.innerHTML += `
+                    <div class="msg ai">
+
+                        <div class="msg-content">
+
+                            <div class="msg-meta">
+
+                                <span class="msg-name">
+                                    🤖 ${agent.name}
+                                </span>
+
+                            </div>
+
+                            <div class="msg-body">
+
+                                <strong>Type:</strong>
+                                ${agent.type}
+
+                                <br><br>
+
+                                <strong>Description:</strong>
+                                ${agent.description}
+
+                                <br><br>
+
+                                <button
+                                    onclick="runAgent('${agent.name}')"
+                                >
+                                    ▶ Run Agent
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                `;
+            });
+
+        }
+
+        showToast("Agents Loaded");
+
+    }
+    catch(error){
+
+        console.error(error);
+
+        showToast("Failed to load agents");
+
+    }
+
+    return;
+}
+
+    showToast(
+      'Navigating to ' + name
+    );
+
+  });
+
+});
+
+/* ══════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════ */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('on');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),3200);
+}
+window.showToast=showToast;
+let activeAgents = [];
+console.log("NEXUS MODAL LOADED");
+
+window.runAgent = function(name){
+
+    if(!activeAgents.includes(name)){
+
+        activeAgents.push(name);
+
+    }
+
+    renderActiveAgents();
+
+    showToast(`${name} started`);
+
+    const area =
+        document.getElementById(
+            "chatArea"
+        );
+
+    const id =
+        "agent_" + Date.now();
+
+    area.innerHTML += `
+        <div class="msg ai" id="${id}">
+
+            <div class="msg-content">
+
+                <h3>
+                    🤖 ${name}
+                </h3>
+
+                <p>
+                    Status:
+                    Running...
+                </p>
+
+            </div>
+
+        </div>
+    `;
+
+    area.scrollTop =
+        area.scrollHeight;
+
+    setTimeout(()=>{
+
+        const box =
+            document.getElementById(
+                id
+            );
+
+        if(box){
+
+            box.innerHTML = `
+                <div class="msg-content">
+
+                    <h3>
+                        ✅ ${name}
+                    </h3>
+
+                    <p>
+                        Task completed successfully.
+                    </p>
+
+                </div>
+            `;
+
+        }
+
+    },2000);
+
+};
+
+function renderActiveAgents(){
+
+    const panel =
+        document.getElementById(
+            "activeAgentsPanel"
+        );
+
+    if(!panel) return;
+
+    if(activeAgents.length === 0){
+
+        panel.innerHTML = `
+            <div class="agent-chip">
+                <div class="ac-info">
+                    <div class="ac-name">
+                        No Active Agents
+                    </div>
+                </div>
+            </div>
+        `;
+
+        return;
+    }
+
+    panel.innerHTML =
+        activeAgents.map(agent => `
+
+            <div class="agent-chip">
+
+                <div class="ac-pulse active"></div>
+
+                <div class="ac-info">
+
+                    <div class="ac-name">
+                        ${agent}
+                    </div>
+
+                    <div class="ac-stat">
+                        Running...
+                    </div>
+
+                </div>
+
+            </div>
+
+        `).join("");
+
+}
+
+window.openModal = function(title){
+
+    return new Promise(resolve=>{
+
+        const modal =
+            document.getElementById(
+                "nexusModal"
+            );
+
+        const input =
+            document.getElementById(
+                "modalInput"
+            );
+
+        document.getElementById(
+            "modalTitle"
+        ).textContent = title;
+
+        input.value = "";
+        input.focus();
+
+input.onkeydown = function(e){
+
+    if(e.key === "Enter" && input.value.trim()){
+
+        document
+            .getElementById(
+                "modalSubmit"
+            )
+            .click();
+
+    }
+
+};
+
+        modal.classList.add("show");
+
+        document.getElementById(
+            "modalSubmit"
+        ).onclick = ()=>{
+
+            modal.classList.remove(
+                "show"
+            );
+
+            resolve(input.value);
+
+        };
+
+        document.getElementById(
+            "modalCancel"
+        ).onclick = ()=>{
+
+            modal.classList.remove(
+                "show"
+            );
+
+            resolve(null);
+
+        };
+
+    });
+
+}
+
+document.querySelectorAll(".rp-tab")
+.forEach(tab=>{
+
+    tab.addEventListener(
+        "click",
+        function(){
+
+            document
+                .querySelectorAll(".rp-tab")
+                .forEach(t=>
+                    t.classList.remove(
+                        "active"
+                    )
+                );
+
+            this.classList.add(
+                "active"
+            );
+
+            const content =
+                document.getElementById(
+                    "rpContent"
+                );
+
+            const type =
+                this.dataset.tab;
+
+            if(type==="insights"){
+
+                content.innerHTML = `
+                    <div class="ic">
+                        <h3>🔍 AI Insights</h3>
+                        <p>
+                            Research completed.
+                        </p>
+                        <p>
+                            Security monitoring active.
+                        </p>
+                    </div>
+                `;
+            }
+
+            if(type==="markets"){
+
+                content.innerHTML = `
+                    <div class="ic">
+                        <h3>📈 Markets</h3>
+
+                        <p>
+                            BTC:
+                            $68,000
+                        </p>
+
+                        <p>
+                            ETH:
+                            $3,500
+                        </p>
+
+                        <p>
+                            NIFTY:
+                            22,456
+                        </p>
+                    </div>
+                `;
+            }
+
+            if(type==="agents"){
+
+                content.innerHTML = `
+                    <div class="ic">
+
+                        <h3>
+                            🤖 Active Agents
+                        </h3>
+
+                        <p>
+                            ${
+                                activeAgents.length
+                            }
+                            running
+                        </p>
+
+                        <ul>
+                            ${
+                                activeAgents
+                                .map(
+                                    a =>
+                                    `<li>${a}</li>`
+                                )
+                                .join("")
+                            }
+                        </ul>
+
+                    </div>
+                `;
+            }
+
+            if(type==="system"){
+
+                content.innerHTML = `
+                    <div class="ic">
+
+                        <h3>
+                            ⚙ System Status
+                        </h3>
+
+                        <p>
+                            CPU:
+                            23%
+                        </p>
+
+                        <p>
+                            Memory:
+                            68%
+                        </p>
+
+                        <p>
+                            Network:
+                            Stable
+                        </p>
+
+                    </div>
+                `;
+            }
+
+        }
+    );
+
+});
+
+
+
+
+</script>
+</body>
+</html>
